@@ -1,5 +1,6 @@
-package com.example.tempoverlay
+package io.hammerhead.karooexttemplate
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -7,10 +8,9 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.*
-import androidx.appcompat.app.AppCompatActivity
 import java.util.Locale
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -21,6 +21,7 @@ class MainActivity : AppCompatActivity() {
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(24, 24, 24, 24)
+            setBackgroundColor(Color.BLACK)
         }
 
         // 1. Permission Overlay
@@ -45,6 +46,7 @@ class MainActivity : AppCompatActivity() {
         val offsetLabel = TextView(this).apply {
             text = String.format(Locale.getDefault(), "Offset : %+.1f °C", currentOffset)
             textSize = 18f
+            setTextColor(Color.WHITE)
         }
         val offsetSeek = SeekBar(this).apply {
             max = 200
@@ -67,6 +69,7 @@ class MainActivity : AppCompatActivity() {
         val opacityLabel = TextView(this).apply {
             text = "Opacité : ${(currentOpacity * 100).toInt()} %"
             textSize = 18f
+            setTextColor(Color.WHITE)
         }
         val opacitySeek = SeekBar(this).apply {
             max = 80
@@ -89,6 +92,7 @@ class MainActivity : AppCompatActivity() {
         val sizeLabel = TextView(this).apply {
             text = "Taille : ${currentSize.toInt()} sp"
             textSize = 18f
+            setTextColor(Color.WHITE)
         }
         val sizeSeek = SeekBar(this).apply {
             max = 26
@@ -113,15 +117,15 @@ class MainActivity : AppCompatActivity() {
             "Jaune" to Color.YELLOW,
             "Cyan" to Color.CYAN,
             "Rouge" to Color.RED,
-            "Gris foncé" to Color.DKGRAY
+            "Gris" to Color.DKGRAY
         )
 
-        layout.addView(TextView(this).apply { text = "Couleur du texte :"; textSize = 18f })
+        layout.addView(TextView(this).apply { text = "Couleur du texte :"; textSize = 18f; setTextColor(Color.WHITE) })
         layout.addView(createColorRow(colors) { selectedColor ->
             prefs.edit().putInt("text_color", selectedColor).apply()
         })
 
-        layout.addView(TextView(this).apply { text = "Couleur du fond :"; textSize = 18f })
+        layout.addView(TextView(this).apply { text = "Couleur du fond :"; textSize = 18f; setTextColor(Color.WHITE) })
         layout.addView(createColorRow(colors) { selectedColor ->
             prefs.edit().putInt("bg_color", selectedColor).apply()
         })
