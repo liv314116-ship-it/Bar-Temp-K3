@@ -1,4 +1,4 @@
-package com.example.tempoverlay
+package io.hammerhead.karooexttemplate
 
 import android.content.Context
 import android.content.SharedPreferences
