@@ -2,6 +2,7 @@ package com.example.tempoverlay
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -16,12 +17,13 @@ class MainActivity : AppCompatActivity() {
 
         val prefs = getSharedPreferences("temp_prefs", Context.MODE_PRIVATE)
 
+        val scrollView = ScrollView(this)
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(32, 32, 32, 32)
+            setPadding(24, 24, 24, 24)
         }
 
-        // 1. Bouton Permission Overlay
+        // 1. Permission Overlay
         val permButton = Button(this).apply {
             text = "1. Autoriser l'affichage Overlay"
             setOnClickListener {
@@ -32,20 +34,20 @@ class MainActivity : AppCompatActivity() {
                     )
                     startActivity(intent)
                 } else {
-                    Toast.makeText(this@MainActivity, "Permission déjà active", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, "Permission active", Toast.LENGTH_SHORT).show()
                 }
             }
         }
         layout.addView(permButton)
 
-        // 2. Réglage Offset (-10.0°C à +10.0°C)
+        // 2. Offset (-10.0°C à +10.0°C)
         var currentOffset = prefs.getFloat("offset", 0.0f)
         val offsetLabel = TextView(this).apply {
             text = String.format(Locale.getDefault(), "Offset : %+.1f °C", currentOffset)
             textSize = 18f
         }
         val offsetSeek = SeekBar(this).apply {
-            max = 200 // Pas de 0.1°C de -10.0 à +10.0
+            max = 200
             progress = ((currentOffset + 10.0f) * 10).toInt()
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -60,14 +62,14 @@ class MainActivity : AppCompatActivity() {
         layout.addView(offsetLabel)
         layout.addView(offsetSeek)
 
-        // 3. Réglage Opacité (20% à 100%)
+        // 3. Opacité (20% à 100%)
         val currentOpacity = prefs.getFloat("opacity", 0.85f)
         val opacityLabel = TextView(this).apply {
             text = "Opacité : ${(currentOpacity * 100).toInt()} %"
             textSize = 18f
         }
         val opacitySeek = SeekBar(this).apply {
-            max = 80 // De 20% à 100%
+            max = 80
             progress = ((currentOpacity - 0.2f) * 100).toInt()
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -82,14 +84,14 @@ class MainActivity : AppCompatActivity() {
         layout.addView(opacityLabel)
         layout.addView(opacitySeek)
 
-        // 4. Réglage Taille du texte (14sp à 40sp)
+        // 4. Taille du texte (14sp à 40sp)
         val currentSize = prefs.getFloat("text_size", 22f)
         val sizeLabel = TextView(this).apply {
             text = "Taille : ${currentSize.toInt()} sp"
             textSize = 18f
         }
         val sizeSeek = SeekBar(this).apply {
-            max = 26 // De 14 à 40
+            max = 26
             progress = (currentSize - 14f).toInt()
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -104,6 +106,45 @@ class MainActivity : AppCompatActivity() {
         layout.addView(sizeLabel)
         layout.addView(sizeSeek)
 
-        setContentView(layout)
+        // 5. Couleurs du texte et du fond
+        val colors = mapOf(
+            "Noir" to Color.BLACK,
+            "Blanc" to Color.WHITE,
+            "Jaune" to Color.YELLOW,
+            "Cyan" to Color.CYAN,
+            "Rouge" to Color.RED,
+            "Gris foncé" to Color.DKGRAY
+        )
+
+        layout.addView(TextView(this).apply { text = "Couleur du texte :"; textSize = 18f })
+        layout.addView(createColorRow(colors) { selectedColor ->
+            prefs.edit().putInt("text_color", selectedColor).apply()
+        })
+
+        layout.addView(TextView(this).apply { text = "Couleur du fond :"; textSize = 18f })
+        layout.addView(createColorRow(colors) { selectedColor ->
+            prefs.edit().putInt("bg_color", selectedColor).apply()
+        })
+
+        scrollView.addView(layout)
+        setContentView(scrollView)
+    }
+
+    private fun createColorRow(colors: Map<String, Int>, onSelect: (Int) -> Unit): LinearLayout {
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            colors.forEach { (name, colorValue) ->
+                val btn = Button(this@MainActivity).apply {
+                    text = name.take(3)
+                    setBackgroundColor(colorValue)
+                    setTextColor(if (colorValue == Color.WHITE || colorValue == Color.YELLOW || colorValue == Color.CYAN) Color.BLACK else Color.WHITE)
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        setMargins(4, 4, 4, 4)
+                    }
+                    setOnClickListener { onSelect(colorValue) }
+                }
+                addView(btn)
+            }
+        }
     }
 }
