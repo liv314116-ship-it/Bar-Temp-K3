@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ExtensionInfo xmlns:android="http://schemas.android.com/apk/res/android"
+<extensionInfo xmlns:android="http://schemas.android.com/apk/res/android"
      id="temp_overlay_ext"
     displayName="Température Overlay"
     icon="@mipmap/ic_launcher"
